@@ -218,7 +218,7 @@ async function load() {
   if (!m) return fail("Manca un pezzo del link", "Inquadra di nuovo il codice QR, oppure apri il link completo.");
   let data;
   try {
-    const r = await fetch("gifts/" + m[1] + ".bin");
+    const r = await fetch("gifts/" + m[1] + ".bin", {cache: "no-cache"});
     if (r.status === 404) return fail("Questo link non funziona", "Inquadra di nuovo il codice QR, oppure chiedi ad Antonio.");
     if (!r.ok) throw r.status;
     data = await r.arrayBuffer();
