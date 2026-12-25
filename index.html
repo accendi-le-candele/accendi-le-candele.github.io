@@ -25,6 +25,8 @@ body{min-height:100vh;min-height:100svh;overflow-x:hidden}
 .words{width:100%;max-width:30rem;margin:auto;padding-bottom:2rem}
 h1{font-weight:400;font-size:clamp(2.5rem,11.5vw,3.75rem);line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
 .hint{color:var(--dim);margin-top:1rem}
+#start{margin-top:1.5rem}
+.candles[inert]{pointer-events:none}
 .letter p{white-space:pre-line}
 .letter .greet{font-size:clamp(2rem,9vw,2.75rem);line-height:1.1;font-style:italic;margin-bottom:1rem}
 .letter .sign{font-style:italic;font-size:1.5rem;margin:1rem 0 1.75rem}
@@ -75,8 +77,9 @@ h1{font-weight:400;font-size:clamp(2.5rem,11.5vw,3.75rem);line-height:1.05;lette
   <section class="scene" id="scene">
     <div class="words" aria-live="polite">
       <div id="intro">
-        <h1 id="title">Accendi le candele</h1>
-        <p class="hint" id="hint">Toccale una alla volta, oppure passaci sopra il dito.</p>
+        <h1 id="title">C’è un regalo per te</h1>
+        <p class="hint" id="hint">Alza il volume.</p>
+        <button class="btn" id="start">Comincia</button>
       </div>
       <div class="letter" id="letter" hidden>
         <p class="greet" id="greet"></p>
@@ -85,7 +88,7 @@ h1{font-weight:400;font-size:clamp(2.5rem,11.5vw,3.75rem);line-height:1.05;lette
         <button class="btn" id="open">Apri il regalo</button>
       </div>
     </div>
-    <div class="candles" id="candles"></div>
+    <div class="candles" id="candles" inert></div>
   </section>
   <section class="gift" id="gift" hidden>
     <h2 tabindex="-1" id="giftTitle">Una serata Candlelight</h2>
@@ -185,6 +188,14 @@ function reveal() {
   $("letter").hidden = false;
   scrollTo({top: 0});
 }
+// Browsers allow sound only after a real tap, and a swipe is not one: start with a button.
+$("start").onclick = () => {
+  ["C3","G3","E4","C5"].forEach((n, i) => note(n, i * .13, .5));
+  $("start").hidden = true;
+  $("title").textContent = "Accendi le candele";
+  $("hint").textContent = "Toccale una alla volta, oppure passaci sopra il dito.";
+  $("candles").inert = false;
+};
 $("open").onclick = () => {
   $("gift").hidden = false;
   $("gift").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
@@ -198,7 +209,7 @@ $("copy").onclick = async () => {
 
 function fail(title, hint) {
   failed = true;
-  $("letter").hidden = true; $("intro").hidden = false;
+  $("start").hidden = true; $("letter").hidden = true; $("intro").hidden = false;
   $("title").textContent = title; $("hint").textContent = hint;
 }
 async function load() {
