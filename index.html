@@ -214,7 +214,15 @@ function fail(title, hint) {
 }
 async function load() {
   // The part after # is never sent to the server. It holds the gift id and its key.
-  const m = location.hash.match(/^#([0-9a-f]{12})\.([\w-]{43})$/);
+  // Short links (from the picture) hold one secret; the id and the key are both made from it.
+  let m = location.hash.match(/^#([0-9a-f]{12})\.([\w-]{43})$/), raw;
+  const short = location.hash.match(/^#([\w-]{22})$/);
+  if (m) raw = bytes(m[2].replace(/-/g, "+").replace(/_/g, "/") + "=");
+  if (short) {
+    const sha = async t => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
+    m = [0, [...await sha("id" + short[1])].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 12)];
+    raw = await sha("key" + short[1]);
+  }
   if (!m) return fail("Manca un pezzo del link", "Inquadra di nuovo il codice QR, oppure apri il link completo.");
   let data;
   try {
@@ -224,7 +232,6 @@ async function load() {
     data = await r.arrayBuffer();
   } catch (e) { return fail("Il regalo non si è caricato", "Controlla la connessione e ricarica la pagina."); }
   try {
-    const raw = bytes(m[2].replace(/-/g, "+").replace(/_/g, "/") + "=");
     const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
     const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: data.slice(0, 12)}, key, data.slice(12));
     show(JSON.parse(new TextDecoder().decode(plain)));
