@@ -103,26 +103,47 @@ h1{font-weight:400;font-size:clamp(2.5rem,11.5vw,3.75rem);line-height:1.05;lette
 const $ = id => document.getElementById(id);
 const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 
-// "Astro del ciel" (Silent Night): one note per candle, then the rest of the phrase.
-const N = {G4:392, A4:440, E4:329.63, D5:587.33, B4:493.88, C5:523.25};
+// "Astro del ciel" (Silent Night): one note per candle, then the rest of the song.
+const SEMITONE = {C:0, D:2, E:4, F:5, G:7, A:9, B:11};
+const hz = n => 440 * 2 ** ((SEMITONE[n[0]] + 12 * n[1] - 57) / 12);
 const FIRST = ["G4","A4","G4","E4","G4","A4","G4","E4"];
-const REST = [["D5",0],["D5",.9],["B4",1.35],["C5",2.7],["C5",3.6],["G4",4.05]];
+// note:beats, three beats to the bar, with one chord per bar
+const SONG = `D5:2 D5:1 B4:3 C5:2 C5:1 G4:3
+  A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3
+  A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3
+  D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3
+  C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:6`.split(/\s+/).map(x => x.split(":"));
+const BARS = "GGCCFFCCFFCCGGCCCGCC";
+const CHORDS = {C: ["C3","G3","E4"], F: ["F3","A3","C4"], G: ["G3","B3","D4"]};
+const BEAT = .52;
 let audio;
-function note(name, delay = 0) {
+function wake() {
   try {
+    // Play even when the iPhone's silent switch is on (Safari 16.4 or later).
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state !== "running") audio.resume();
-    const t = audio.currentTime + .02 + delay;
-    [[1,.16],[2,.05],[3,.02]].forEach(([mult, vol]) => {
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.frequency.value = N[name] * mult;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(vol, t + .012);
-      g.gain.exponentialRampToValueAtTime(.0001, t + 2.4 / mult);
-      o.connect(g).connect(audio.destination);
-      o.start(t); o.stop(t + 2.5);
-    });
+    if (audio.state !== "running") audio.resume().catch(() => {});
   } catch (e) {}   // no sound is fine
+}
+["pointerdown", "pointerup", "touchend", "click"].forEach(e => addEventListener(e, wake, true));
+function note(name, delay = 0, loud = 1) {
+  wake();
+  if (!audio) return;
+  const t = audio.currentTime + .02 + delay;
+  [[1,.3],[2,.09],[3,.035]].forEach(([mult, vol]) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = hz(name) * mult;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol * loud, t + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, t + 2.4 / mult);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + 2.5);
+  });
+}
+function song(delay) {
+  let beat = 0;
+  for (const [n, len] of SONG) { note(n, delay + beat * BEAT); beat += +len; }
+  [...BARS].forEach((c, bar) => CHORDS[c].forEach((n, i) => note(n, delay + (bar * 3 + i) * BEAT, .3)));
 }
 
 // Heights (rem), widths (rem) and flicker speeds: back row, then front row.
@@ -147,7 +168,7 @@ function light(b) {
   $("scene").style.setProperty("--lit", lit / SHAPES.length);
   if (lit === SHAPES.length) {
     $("candles").classList.add("done");   // let the finger scroll again
-    REST.forEach(([n, d]) => note(n, d + .8));
+    song(.8);
     setTimeout(reveal, 1100);
   }
 }
