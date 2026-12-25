@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#120b0a">
+<meta property="og:title" content="C’è un regalo per te">
+<title>C’è un regalo per te</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Bodoni;src:url(bodoni.woff2) format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:Bodoni;src:url(bodoni-italic.woff2) format("woff2");font-weight:400 600;font-style:italic;font-display:swap}
+:root{--night:#120b0a;--ink:#f6e3c5;--dim:#b99c80;--flame:#ffb648;--lit:0;--u:min(1rem,2vh);--u:min(1rem,2svh)}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{background:var(--night);color:var(--ink);font:400 1.25rem/1.5 Bodoni,Didot,Georgia,serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;overflow-x:hidden}
+.scene{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;
+  padding:max(2.5rem,env(safe-area-inset-top)) 1.5rem 0;overflow:hidden}
+.scene::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--lit);transition:opacity 1.2s;
+  background:radial-gradient(130% 60% at 50% 88%,#a64d12 0,#5a2410 42%,transparent 100%)}
+.scene>*{position:relative}
+.words{width:100%;max-width:30rem;margin:auto;padding-bottom:2rem}
+h1{font-weight:400;font-size:clamp(2.5rem,11.5vw,3.75rem);line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
+.hint{color:var(--dim);margin-top:1rem}
+.letter p{white-space:pre-line}
+.letter .greet{font-size:clamp(2rem,9vw,2.75rem);line-height:1.1;font-style:italic;margin-bottom:1rem}
+.letter .sign{font-style:italic;font-size:1.5rem;margin:1rem 0 1.75rem}
+.letter,.gift>*{animation:rise 1.4s both cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.btn{display:block;width:100%;min-height:3.5rem;padding:.8rem 1.25rem;border:0;border-radius:4px;background:var(--flame);
+  color:#2a1206;font-family:inherit;font-weight:600;font-size:1.3rem;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
+.btn.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px #8b6a4c}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+.candles{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:32rem;margin:0 auto;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.candle{position:relative;height:var(--h);align-self:end;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.back{margin-bottom:calc(-9*var(--u));height:calc(var(--h) + calc(4.8*var(--u)))}
+.back .wax{filter:brightness(.72)}
+.wax{position:absolute;left:50%;bottom:0;width:var(--w);top:calc(3.6*var(--u));transform:translateX(-50%);border-radius:7px 7px 0 0;
+  background:linear-gradient(90deg,#0004,transparent 35%,transparent 60%,#0005),linear-gradient(#58483d,#2b201b 70%)}
+.wax::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .9s;
+  background:linear-gradient(90deg,#7a2f0a55,transparent 35%,transparent 60%,#7a2f0a77),linear-gradient(#ffe2a6,#eda04a 22%,#9c5526 60%,#5b2d18)}
+.wax::after{content:"";position:absolute;left:50%;top:calc(-.6*var(--u));width:2px;height:calc(.65*var(--u));margin-left:-1px;background:#8d7565}
+.flame{position:absolute;left:50%;top:calc(.75*var(--u));width:calc(1.15*var(--u));height:calc(2.6*var(--u));margin-left:calc(-.575*var(--u));transform-origin:50% 100%;
+  transform:scale(0);transition:transform .5s cubic-bezier(.2,1.5,.4,1)}
+.flame i{position:absolute;inset:0;border-radius:50% 50% 50% 50%/68% 68% 32% 32%;transform-origin:50% 100%;
+  background:radial-gradient(50% 45% at 50% 72%,#fffbe8 0,#ffe08a 45%,#ff9d2e 100%);box-shadow:0 0 calc(1.4*var(--u)) calc(.3*var(--u)) #ff9d2e88,0 0 calc(4.5*var(--u)) calc(1.6*var(--u)) #ff7a1a44}
+.on .flame{transform:scale(1)}
+.on .wax::before{opacity:1}
+.on .flame i{animation:flicker var(--t) infinite ease-in-out alternate}
+@keyframes flicker{0%{transform:rotate(-2deg) scale(1,.96)}35%{transform:rotate(1.5deg) scale(.95,1.05)}70%{transform:rotate(-1deg) scale(1.03,.98)}100%{transform:rotate(2.5deg) scale(.97,1.04)}}
+
+.done{touch-action:auto}
+#gift{position:relative}
+#gift::before{content:"";position:absolute;z-index:-1;top:0;left:50%;width:100vw;height:14rem;transform:translateX(-50%);background:linear-gradient(#6d3012,transparent)}
+.gift{max-width:33rem;margin:auto;padding:4rem 1.5rem max(3rem,env(safe-area-inset-bottom))}
+.gift h2{font-weight:400;font-size:clamp(2rem,9vw,2.75rem);line-height:1.1;margin-bottom:1.5rem;outline:0;text-wrap:balance}
+.gift img{display:block;width:100%;border-radius:8px;margin-bottom:1.5rem;box-shadow:0 1.2rem 3rem #000a}
+.gift .btn+.btn{margin-top:.75rem}
+.how{margin-top:2.75rem;padding-left:1.3rem}
+.how li{padding-left:.4rem;margin-bottom:.7rem}
+.how li::marker{color:var(--flame)}
+.how a{color:var(--flame)}
+.code{font:600 1.05rem/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+@media (max-height:700px){.scene{padding-top:1.5rem}.words{padding-bottom:1rem}}
+</style>
+</head>
+<body>
+<main>
+  <section class="scene" id="scene">
+    <div class="words" aria-live="polite">
+      <div id="intro">
+        <h1 id="title">Accendi le candele</h1>
+        <p class="hint" id="hint">Toccale una alla volta, oppure passaci sopra il dito.</p>
+      </div>
+      <div class="letter" id="letter" hidden>
+        <p class="greet" id="greet"></p>
+        <p id="message"></p>
+        <p class="sign" id="sign"></p>
+        <button class="btn" id="open">Apri il regalo</button>
+      </div>
+    </div>
+    <div class="candles" id="candles"></div>
+  </section>
+  <section class="gift" id="gift" hidden>
+    <h2 tabindex="-1" id="giftTitle">Una serata Candlelight</h2>
+    <img id="card" alt="Carta regalo Fever per un concerto Candlelight">
+    <a class="btn" id="download" download="regalo-candlelight.pdf">Scarica la carta regalo</a>
+    <button class="btn quiet" id="copy">Copia il codice</button>
+    <ol class="how">
+      <li>Vai su <a href="https://feverup.com" rel="noreferrer">feverup.com</a> o apri l’app Fever.</li>
+      <li>Scegli il concerto Candlelight che ti piace.</li>
+      <li>Al pagamento, inserisci il codice <span class="code" id="code"></span></li>
+    </ol>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+// "Astro del ciel" (Silent Night): one note per candle, then the rest of the phrase.
+const N = {G4:392, A4:440, E4:329.63, D5:587.33, B4:493.88, C5:523.25};
+const FIRST = ["G4","A4","G4","E4","G4","A4","G4","E4"];
+const REST = [["D5",0],["D5",.9],["B4",1.35],["C5",2.7],["C5",3.6],["G4",4.05]];
+let audio;
+function note(name, delay = 0) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== "running") audio.resume();
+    const t = audio.currentTime + .02 + delay;
+    [[1,.16],[2,.05],[3,.02]].forEach(([mult, vol]) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = N[name] * mult;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + .012);
+      g.gain.exponentialRampToValueAtTime(.0001, t + 2.4 / mult);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + 2.5);
+    });
+  } catch (e) {}   // no sound is fine
+}
+
+// Heights (rem), widths (rem) and flicker speeds: back row, then front row.
+const SHAPES = [[13,2.3,1.1],[16.5,2.6,1.4],[14.2,2.2,.95],[17.5,2.5,1.25],
+                [9.5,3.3,1.3],[7.6,3.8,1.05],[10.8,3.1,1.45],[8.4,3.6,1.15]];
+SHAPES.forEach(([h, w, t], i) => {
+  const b = document.createElement("button");
+  b.className = "candle" + (i < 4 ? " back" : "");
+  b.style.cssText = `--h:calc(${h}*var(--u));--w:calc(${w}*var(--u));--t:${t}s`;
+  b.setAttribute("aria-label", "Accendi la candela " + (i + 1));
+  b.innerHTML = '<span class="wax"></span><span class="flame"><i></i></span>';
+  b.onclick = () => light(b);
+  $("candles").append(b);
+});
+
+let lit = 0, gift = null, failed = false;
+function light(b) {
+  if (!b || b.classList.contains("on")) return;
+  b.classList.add("on");
+  b.setAttribute("aria-label", "Candela accesa");
+  note(FIRST[lit++]);
+  $("scene").style.setProperty("--lit", lit / SHAPES.length);
+  if (lit === SHAPES.length) {
+    $("candles").classList.add("done");   // let the finger scroll again
+    REST.forEach(([n, d]) => note(n, d + .8));
+    setTimeout(reveal, 1100);
+  }
+}
+// Dragging a finger across the candles lights them too.
+$("candles").addEventListener("pointermove", e => {
+  if (e.pointerType === "mouse" && !e.buttons) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  light(el && el.closest(".candle"));
+});
+
+function reveal() {
+  if (lit < SHAPES.length || !gift || failed) return;
+  $("intro").hidden = true;
+  $("letter").hidden = false;
+  scrollTo({top: 0});
+}
+$("open").onclick = () => {
+  $("gift").hidden = false;
+  $("gift").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+  $("giftTitle").focus({preventScroll: true});
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(gift.code); $("copy").textContent = "Codice copiato"; }
+  catch (e) { $("copy").textContent = gift.code; }
+  setTimeout(() => $("copy").textContent = "Copia il codice", 2500);
+};
+
+function fail(title, hint) {
+  failed = true;
+  $("letter").hidden = true; $("intro").hidden = false;
+  $("title").textContent = title; $("hint").textContent = hint;
+}
+async function load() {
+  // The part after # is never sent to the server. It holds the gift id and its key.
+  const m = location.hash.match(/^#([0-9a-f]{12})\.([\w-]{43})$/);
+  if (!m) return fail("Manca un pezzo del link", "Inquadra di nuovo il codice QR, oppure apri il link completo.");
+  let data;
+  try {
+    const r = await fetch("gifts/" + m[1] + ".bin");
+    if (r.status === 404) return fail("Questo link non funziona", "Inquadra di nuovo il codice QR, oppure chiedi ad Antonio.");
+    if (!r.ok) throw r.status;
+    data = await r.arrayBuffer();
+  } catch (e) { return fail("Il regalo non si è caricato", "Controlla la connessione e ricarica la pagina."); }
+  try {
+    const raw = bytes(m[2].replace(/-/g, "+").replace(/_/g, "/") + "=");
+    const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: data.slice(0, 12)}, key, data.slice(12));
+    show(JSON.parse(new TextDecoder().decode(plain)));
+  } catch (e) { fail("Questo link non funziona", "Inquadra di nuovo il codice QR, oppure chiedi ad Antonio."); }
+}
+function show(g) {
+  $("greet").textContent = g.greeting;
+  $("message").textContent = g.message;
+  $("sign").textContent = g.signature;
+  $("code").textContent = g.code;
+  $("card").src = "data:image/jpeg;base64," + g.image;
+  $("download").href = URL.createObjectURL(new Blob([bytes(g.pdf)], {type: "application/pdf"}));
+  gift = g;
+  reveal();
+}
+addEventListener("hashchange", () => location.reload());
+load();
+</script>
+</body>
+</html>
